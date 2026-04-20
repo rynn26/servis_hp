@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>RK CELL - CEKLIS FULL SYSTEM</title>
+
+<style>
+body {font-family: Arial; background:#f4f6f9; padding:20px;}
+h1 {text-align:center;}
+h2 {background:#007bff;color:white;padding:10px;border-radius:8px;}
+.section {background:white;padding:15px;margin-bottom:15px;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+label {display:block;margin:4px 0;}
+.hidden {display:none;}
+textarea {width:100%;height:80px;}
+input[type=text] {width:100%;padding:8px;margin:5px 0;}
+</style>
+
+</head>
+<body>
+
+<h1>📋 RK CELL - SISTEM CEKLIS SERVICE HP (FULL)</h1>
+
+<!-- PILIH DEVICE -->
+<div class="section">
+<h2>📱 JENIS HP</h2>
+<label><input type="radio" name="device" onclick="showForm('android')"> Android</label>
+<label><input type="radio" name="device" onclick="showForm('iphone')"> iPhone</label>
+</div>
+
+<!-- ================= ANDROID ================= -->
+<div id="android" class="hidden">
+
+<div class="section">
+<h2>🤖 ANDROID - SEBELUM SERVICE</h2>
+
+<h3>🧱 Body & Frame</h3>
+<label><input type="checkbox"> Retak</label>
+<label><input type="checkbox"> Penyok</label>
+<label><input type="checkbox"> Longgar</label>
+<label><input type="checkbox"> Bekas jatuh</label>
+
+<h3>🖥️ Layar</h3>
+<label><input type="checkbox"> Retak / pecah</label>
+<label><input type="checkbox"> Blank</label>
+<label><input type="checkbox"> Bergaris</label>
+<label><input type="checkbox"> Shadow / burn-in</label>
+<label><input type="checkbox"> Ghost touch</label>
+<label><input type="checkbox"> Tidak respons</label>
+<label><input type="checkbox"> Flicker</label>
+
+<h3>🔘 Tombol (WAJIB)</h3>
+<label><input type="checkbox"> Power</label>
+<label><input type="checkbox"> Volume +</label>
+<label><input type="checkbox"> Volume -</label>
+<label><input type="checkbox"> Home</label>
+<label><input type="checkbox"> Back</label>
+<label><input type="checkbox"> Fingerprint</label>
+<label><input type="checkbox"> Gesture</label>
+<label><input type="checkbox"> Macet</label>
+<label><input type="checkbox"> Delay</label>
+
+<h3>🔋 Baterai</h3>
+<label><input type="checkbox"> Boros</label>
+<label><input type="checkbox"> Drop cepat</label>
+<label><input type="checkbox"> Menggelembung</label>
+<label><input type="checkbox"> Persentase tidak stabil</label>
+<label><input type="checkbox"> Mati mendadak</label>
+
+<h3>🔌 Charging</h3>
+<label><input type="checkbox"> Tidak bisa charge</label>
+<label><input type="checkbox"> Harus ditekan</label>
+<label><input type="checkbox"> Lambat</label>
+<label><input type="checkbox"> Overheat</label>
+<label><input type="checkbox"> IC charger rusak</label>
+
+<h3>📡 Jaringan</h3>
+<label><input type="checkbox"> Tidak ada sinyal</label>
+<label><input type="checkbox"> Lemah</label>
+<label><input type="checkbox"> Tidak bisa telepon</label>
+<label><input type="checkbox"> IMEI null</label>
+<label><input type="checkbox"> WiFi error</label>
+<label><input type="checkbox"> Bluetooth error</label>
+<label><input type="checkbox"> GPS error</label>
+<label><input type="checkbox"> NFC error</label>
+
+<h3>🔊 Audio</h3>
+<label><input type="checkbox"> Speaker tidak bunyi</label>
+<label><input type="checkbox"> Pecah</label>
+<label><input type="checkbox"> Volume kecil</label>
+<label><input type="checkbox"> Mic tidak berfungsi</label>
+<label><input type="checkbox"> Suara kecil</label>
+
+<h3>📷 Kamera</h3>
+<label><input type="checkbox"> Kamera belakang buram</label>
+<label><input type="checkbox"> Tidak fokus</label>
+<label><input type="checkbox"> Tidak bisa buka</label>
+<label><input type="checkbox"> Kamera depan buram</label>
+<label><input type="checkbox"> Gelap</label>
+
+<h3>💡 Sensor</h3>
+<label><input type="checkbox"> Proximity</label>
+<label><input type="checkbox"> Light</label>
+<label><input type="checkbox"> Gyro</label>
+<label><input type="checkbox"> Accelerometer</label>
+<label><input type="checkbox"> Compass</label>
+
+<h3>🔐 Keamanan</h3>
+<label><input type="checkbox"> Fingerprint error</label>
+<label><input type="checkbox"> Face unlock error</label>
+<label><input type="checkbox"> FRP terkunci</label>
+
+<h3>🧠 Software</h3>
+<label><input type="checkbox"> Bootloop</label>
+<label><input type="checkbox"> Stuck logo</label>
+<label><input type="checkbox"> Restart sendiri</label>
+<label><input type="checkbox"> Lemot</label>
+<label><input type="checkbox"> Hang</label>
+<label><input type="checkbox"> Virus</label>
+
+<h3>💾 Storage</h3>
+<label><input type="checkbox"> Memori penuh</label>
+<label><input type="checkbox"> Tidak terbaca</label>
+<label><input type="checkbox"> SD tidak terdeteksi</label>
+
+<h3>🌡️ Suhu</h3>
+<label><input type="checkbox"> Panas berlebih</label>
+<label><input type="checkbox"> Overheat game</label>
+
+<h3>💧 Air (SEBELUM)</h3>
+<label><input type="checkbox"> Bekas air</label>
+<label><input type="checkbox"> Korosi</label>
+<label><input type="checkbox"> Oksidasi</label>
+
+<h3>⚠️ Kerusakan Berat</h3>
+<label><input type="checkbox"> Konslet</label>
+<label><input type="checkbox"> Mati total</label>
+<label><input type="checkbox"> IC rusak</label>
+<label><input type="checkbox"> Pernah bongkar</label>
+
+</div>
+
+<div class="section">
+<div class="section">
+<h2>🔧 AKTIVASI QC (SESUDAH SERVICE)</h2>
+</div><h2>🤖 ANDROID - SESUDAH SERVICE</h2>
+
+<label><input type="checkbox"> HP normal</label>
+<label><input type="checkbox"> Tidak restart</label>
+<label><input type="checkbox"> Tidak panas</label>
+<label><input type="checkbox"> Charging normal</label>
+
+<label><input type="checkbox"> Semua tombol normal</label>
+<label><input type="checkbox"> Semua jaringan normal</label>
+<label><input type="checkbox"> Kamera normal</label>
+<label><input type="checkbox"> Audio normal</label>
+<label><input type="checkbox"> Sensor normal</label>
+
+<h3>💧 Validasi Air</h3>
+<label><input type="checkbox"> Tidak ada korosi</label>
+<label><input type="checkbox"> PCB aman</label>
+<label><input type="checkbox"> Mesin bersih</label>
+
+<h3>🧪 Test Final</h3>
+<label><input type="checkbox"> Tidak short</label>
+<label><input type="checkbox"> Stabil</label>
+
+</div>
+
+</div>
+
+<!-- ================= IPHONE ================= -->
+<div id="iphone" class="hidden">
+
+<div class="section">
+<h2>🍎 iPHONE - CEKLIS KASUS UMUM & KRITIS</h2>
+
+<h3>🖥️ LAYAR (KASUS PALING SERING)</h3>
+<label><input type="checkbox"> Layar retak / pecah</label>
+<label><input type="checkbox"> Layar tidak respons (touch error)</label>
+<label><input type="checkbox"> Ghost touch (gerak sendiri)</label>
+<label><input type="checkbox"> Layar bergaris</label>
+<label><input type="checkbox"> Layar blank (mati total)</label>
+<label><input type="checkbox"> True Tone hilang</label>
+<label><input type="checkbox"> Brightness tidak stabil</label>
+<p><b>Catatan:</b> Sering akibat jatuh / LCD KW / pernah ganti layar</p>
+
+<h3>🔋 BATERAI (SANGAT UMUM)</h3>
+<label><input type="checkbox"> Baterai boros</label>
+<label><input type="checkbox"> Battery health < 80%</label>
+<label><input type="checkbox"> HP mati mendadak</label>
+<label><input type="checkbox"> Persentase tidak akurat</label>
+<label><input type="checkbox"> Overheat</label>
+
+<h3>🔌 CHARGING</h3>
+<label><input type="checkbox"> Tidak bisa charge</label>
+<label><input type="checkbox"> Harus digoyang</label>
+<label><input type="checkbox"> Tidak terdeteksi iTunes</label>
+<label><input type="checkbox"> Charge sangat lama</label>
+<label><input type="checkbox"> Accessory Not Supported</label>
+
+<h3>📡 SINYAL (KERUSAKAN SERIUS)</h3>
+<label><input type="checkbox"> No Service</label>
+<label><input type="checkbox"> Searching terus</label>
+<label><input type="checkbox"> IMEI hilang</label>
+<label><input type="checkbox"> Baseband error</label>
+<label><input type="checkbox"> Tidak bisa telepon</label>
+
+<h3>📶 WIFI & BLUETOOTH</h3>
+<label><input type="checkbox"> WiFi abu-abu</label>
+<label><input type="checkbox"> Bluetooth tidak aktif</label>
+<label><input type="checkbox"> Sinyal lemah</label>
+<label><input type="checkbox"> Tidak bisa connect</label>
+
+<h3>🔊 AUDIO</h3>
+<label><input type="checkbox"> Speaker tidak bunyi</label>
+<label><input type="checkbox"> Suara kecil</label>
+<label><input type="checkbox"> Microphone mati</label>
+<label><input type="checkbox"> Voice note tidak berfungsi</label>
+<label><input type="checkbox"> Tidak ada suara saat telepon</label>
+
+<h3>📷 KAMERA</h3>
+<label><input type="checkbox"> Kamera blur</label>
+<label><input type="checkbox"> Tidak fokus</label>
+<label><input type="checkbox"> Kamera goyang</label>
+<label><input type="checkbox"> Kamera tidak bisa dibuka</label>
+<label><input type="checkbox"> Flash tidak berfungsi</label>
+
+<h3>🔐 FACE ID / TOUCH ID</h3>
+<label><input type="checkbox"> Face ID tidak berfungsi</label>
+<label><input type="checkbox"> Tidak bisa setup Face ID</label>
+<label><input type="checkbox"> Face ID disable</label>
+<label><input type="checkbox"> Touch ID tidak terbaca</label>
+
+<h3>💧 KERUSAKAN AKIBAT AIR</h3>
+<label><input type="checkbox"> Tidak mau nyala</label>
+<label><input type="checkbox"> Layar berkedip</label>
+<label><input type="checkbox"> Konslet</label>
+<label><input type="checkbox"> Panas berlebih</label>
+<label><input type="checkbox"> Kamera berembun</label>
+<label><input type="checkbox"> Korosi pada mesin</label>
+
+<h3>🧠 SOFTWARE / iOS</h3>
+<label><input type="checkbox"> Bootloop</label>
+<label><input type="checkbox"> Stuck logo Apple</label>
+<label><input type="checkbox"> Restart sendiri</label>
+<label><input type="checkbox"> Lemot</label>
+<label><input type="checkbox"> Error update</label>
+
+<h3>🔒 LOCK SYSTEM</h3>
+<label><input type="checkbox"> iCloud terkunci</label>
+<label><input type="checkbox"> Lupa Apple ID</label>
+<label><input type="checkbox"> Disabled iPhone</label>
+<label><input type="checkbox"> FRP (kasus tertentu)</label>
+
+<h3>🔧 KERUSAKAN MESIN (ADVANCE)</h3>
+<label><input type="checkbox"> IC Power rusak</label>
+<label><input type="checkbox"> IC Charger rusak</label>
+<label><input type="checkbox"> Audio IC</label>
+<label><input type="checkbox"> IC Baseband</label>
+<label><input type="checkbox"> CPU / NAND bermasalah</label>
+
+<h3>🔘 TOMBOL</h3>
+<label><input type="checkbox"> Tombol power rusak</label>
+<label><input type="checkbox"> Volume tidak berfungsi</label>
+<label><input type="checkbox"> Silent switch tidak jalan</label>
+<label><input type="checkbox"> Tombol macet</label>
+
+<h3>🌡️ OVERHEAT</h3>
+<label><input type="checkbox"> Cepat panas</label>
+<label><input type="checkbox"> Panas saat charge</label>
+<label><input type="checkbox"> Panas saat dipakai ringan</label>
+
+</div>
+<h2>🍎 iPHONE - SESUDAH SERVICE</h2>
+
+<label><input type="checkbox"> Sistem normal</label>
+<label><input type="checkbox"> iCloud aman</label>
+<label><input type="checkbox"> Face ID normal</label>
+<label><input type="checkbox"> Touch ID normal</label>
+<label><input type="checkbox"> True Tone aktif</label>
+<label><input type="checkbox"> Battery stabil</label>
+<label><input type="checkbox"> Sinyal normal</label>
+
+<h3>💧 Validasi Air</h3>
+<label><input type="checkbox"> Tidak ada korosi</label>
+<label><input type="checkbox"> Mesin bersih</label>
+
+</div>
+
+</div>
+
+<!-- CATATAN -->
+<div class="section">
+<h2>📌 Catatan</h2>
+<textarea></textarea>
+</div>
+
+<script>
+function showForm(type){
+document.getElementById("android").classList.add("hidden");
+document.getElementById("iphone").classList.add("hidden");
+document.getElementById(type).classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
