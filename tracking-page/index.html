@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status Servis — RK Cell Service</title>
+  <meta name="description" content="Cek status perbaikan perangkat Anda di RK Cell Service" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #09090b;
+      --surface:   #111113;
+      --surface2:  #18181b;
+      --border:    #27272a;
+      --border2:   #3f3f46;
+      --text:      #fafafa;
+      --text-2:    #a1a1aa;
+      --text-3:    #71717a;
+      --accent:    #3b82f6;
+      --green:     #22c55e;
+      --amber:     #f59e0b;
+      --red:       #ef4444;
+      --purple:    #a855f7;
+      --status-color: #3b82f6;
+    }
+
+    html { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .page { max-width: 460px; margin: 0 auto; padding: 40px 20px 100px; }
+
+    /* Topbar */
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 48px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #3b82f6, #6366f1); display: flex; align-items: center; justify-content: center; }
+    .brand-logo svg { width: 17px; height: 17px; stroke: white; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .brand-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .brand-sub  { font-size: 10px; font-weight: 500; color: var(--text-3); letter-spacing: .04em; text-transform: uppercase; }
+    .live-pill  { display: flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 100px; padding: 5px 12px; cursor: pointer; transition: border-color .2s; }
+    .live-pill:hover { border-color: var(--border2); }
+    .live-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .live-text { font-size: 11px; font-weight: 500; color: var(--text-3); }
+
+    /* Ticket */
+    .ticket-section { margin-bottom: 40px; }
+    .ticket-label  { font-size: 11px; font-weight: 500; color: var(--text-3); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+    .ticket-number { font-size: 30px; font-weight: 800; color: var(--text); letter-spacing: -.03em; line-height: 1; }
+
+    /* Status Hero */
+    .status-hero { margin-bottom: 28px; padding: 24px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; position: relative; overflow: hidden; }
+    .status-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--status-color); border-radius: 2px 2px 0 0; }
+    .status-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 14px; background: color-mix(in srgb, var(--status-color) 12%, transparent); color: var(--status-color); }
+    .status-tag-dot { width: 5px; height: 5px; background: currentColor; border-radius: 50%; }
+    .status-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -.02em; line-height: 1.2; margin-bottom: 8px; }
+    .status-desc  { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+
+    /* Progress */
+    .section { margin-bottom: 28px; }
+    .section-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 16px; }
+    .progress-track { display: flex; align-items: center; }
+    .prog-step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+    .prog-circle { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border2); background: var(--surface); display: flex; align-items: center; justify-content: center; position: relative; z-index: 2; transition: all .3s ease; }
+    .prog-circle svg { width: 13px; height: 13px; stroke: var(--text-3); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .prog-circle.done { background: var(--status-color); border-color: var(--status-color); }
+    .prog-circle.done svg { stroke: white; }
+    .prog-circle.active { border-color: var(--status-color); background: color-mix(in srgb, var(--status-color) 15%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-color) 18%, transparent); }
+    .prog-circle.active svg { stroke: var(--status-color); }
+    .prog-line { position: absolute; top: 15px; left: 50%; width: 100%; height: 1.5px; background: var(--border); z-index: 1; }
+    .prog-line.filled { background: var(--status-color); }
+    .prog-label { font-size: 10px; font-weight: 500; color: var(--text-3); margin-top: 8px; letter-spacing: .02em; text-align: center; }
+    .prog-label.active-lbl, .prog-label.done-lbl { color: var(--text-2); }
+
+    /* Info rows */
+    .info-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 13px 18px; border-bottom: 1px solid var(--border); gap: 12px; }
+    .info-row:last-child { border-bottom: none; }
+    .info-key { font-size: 13px; color: var(--text-3); font-weight: 400; white-space: nowrap; }
+    .info-val { font-size: 13px; color: var(--text); font-weight: 500; text-align: right; }
+
+    /* Banners */
+    .banner { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border-radius: 14px; margin-bottom: 12px; }
+    .banner.success  { background: color-mix(in srgb, var(--green)  8%, transparent); border: 1px solid color-mix(in srgb, var(--green)  22%, transparent); }
+    .banner.picked   { background: color-mix(in srgb, var(--purple) 8%, transparent); border: 1px solid color-mix(in srgb, var(--purple) 22%, transparent); }
+    .banner.warranty { background: color-mix(in srgb, var(--amber)  8%, transparent); border: 1px solid color-mix(in srgb, var(--amber)  22%, transparent); }
+    .banner.promo    { background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+    .banner-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .banner.success  .banner-icon { background: color-mix(in srgb, var(--green)  18%, transparent); }
+    .banner.picked   .banner-icon { background: color-mix(in srgb, var(--purple) 18%, transparent); }
+    .banner.warranty .banner-icon { background: color-mix(in srgb, var(--amber)  18%, transparent); }
+    .banner.promo    .banner-icon { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    .banner-icon svg { width: 17px; height: 17px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .banner.success  .banner-icon svg { stroke: var(--green); }
+    .banner.picked   .banner-icon svg { stroke: var(--purple); }
+    .banner.warranty .banner-icon svg { stroke: var(--amber); }
+    .banner.promo    .banner-icon svg { stroke: var(--accent); }
+    .banner-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .banner.success  .banner-title { color: var(--green); }
+    .banner.picked   .banner-title { color: var(--purple); }
+    .banner.warranty .banner-title { color: var(--amber); }
+    .banner.promo    .banner-title { color: var(--accent); }
+    .banner-text { font-size: 12px; color: var(--text-2); line-height: 1.55; }
+
+    /* QC Card */
+    .qc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .qc-header { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--border); }
+    .qc-header-icon { width: 30px; height: 30px; border-radius: 8px; background: color-mix(in srgb, var(--green) 14%, transparent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .qc-header-icon svg { width: 15px; height: 15px; stroke: var(--green); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .qc-header-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .qc-header-sub   { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+    .qc-items { padding: 12px 18px 4px; }
+    .qc-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .qc-item:last-child { border-bottom: none; }
+    .qc-check { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; background: color-mix(in srgb, var(--green) 15%, transparent); border: 1.5px solid color-mix(in srgb, var(--green) 40%, transparent); display: flex; align-items: center; justify-content: center; }
+    .qc-check svg { width: 10px; height: 10px; stroke: var(--green); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .qc-label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+    .qc-note { margin: 12px 18px 16px; padding: 12px 14px; background: var(--surface2); border-radius: 9px; font-size: 12px; color: var(--text-2); line-height: 1.55; }
+    .qc-note-lbl { font-size: 10px; font-weight: 600; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+
+    /* Est row */
+    .est-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; }
+    .est-key { font-size: 13px; color: var(--text-3); }
+    .est-val { font-size: 13px; font-weight: 600; color: var(--text); }
+
+    /* Stars */
+    .stars { display: flex; gap: 4px; }
+    .star { width: 40px; height: 40px; cursor: pointer; transition: transform .15s; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); }
+    .star:hover { transform: scale(1.1); border-color: var(--amber); }
+    .star svg { width: 22px; height: 22px; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: all .2s; stroke: var(--border2); }
+    .star.active { background: color-mix(in srgb, var(--amber) 10%, transparent); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+    .star.active svg { fill: var(--amber); stroke: var(--amber); }
+
+    /* Testimoni */
+    .testi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+    .testi-body { padding: 20px 20px 0; }
+    .testi-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .testi-sub   { font-size: 12px; color: var(--text-3); line-height: 1.5; margin-bottom: 20px; }
+    .testi-stars-lbl { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 10px; }
+    .testi-textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: inherit; font-size: 13px; padding: 12px 14px; resize: none; outline: none; transition: border-color .2s; line-height: 1.6; margin-top: 16px; }
+    .testi-textarea::placeholder { color: var(--text-3); }
+    .testi-textarea:focus { border-color: var(--accent); }
+    .testi-actions { padding: 16px 20px 20px; }
+    .btn-submit { width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #6366f1); color: white; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .2s, transform .15s; }
+    .btn-submit:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+    .testi-msg { text-align: center; font-size: 12px; margin-top: 10px; display: none; }
+    .testi-success-wrap { padding: 24px 20px; text-align: center; }
+    .testi-check { width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 14px; background: color-mix(in srgb, var(--green) 14%, transparent); display: flex; align-items: center; justify-content: center; }
+    .testi-check svg { width: 22px; height: 22px; stroke: var(--green); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .testi-ok-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .testi-ok-sub   { font-size: 12px; color: var(--text-3); }
+
+    /* Review cards */
+    .reviews-grid { display: flex; flex-direction: column; gap: 10px; }
+    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .review-top  { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .review-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .review-dev  { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+    .stars-sm    { display: flex; gap: 2px; }
+    .stars-sm svg { width: 12px; height: 12px; }
+    .stars-sm .on svg  { fill: var(--amber); stroke: var(--amber); }
+    .stars-sm .off svg { stroke: var(--border2); fill: none; }
+    .review-text { font-size: 13px; color: var(--text-2); line-height: 1.6; font-style: italic; }
+    .review-date { font-size: 11px; color: var(--text-3); margin-top: 8px; }
+
+    /* Divider */
+    .divider { height: 1px; background: var(--border); margin: 4px 0 28px; }
+
+    /* Footer */
+    .footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .footer-brand { font-size: 12px; font-weight: 600; color: var(--text-3); }
+    .footer-note  { font-size: 11px; color: var(--text-3); }
+
+    /* Empty */
+    .empty { text-align: center; padding: 64px 24px; }
+    .empty-icon { width: 52px; height: 52px; border: 1.5px solid var(--border2); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+    .empty-icon svg { width: 24px; height: 24px; stroke: var(--text-3); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .empty h2 { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .empty p  { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+
+    /* Loading */
+    #loading { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 16px; }
+    .spinner { width: 30px; height: 30px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 13px; color: var(--text-3); }
+    #content { display: none; }
+  </style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <span class="loading-text">Memuat status servis...</span>
+</div>
+
+<div id="content">
+  <div class="page">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">RK Cell Service</div>
+          <div class="brand-sub">Tracking Servis</div>
+        </div>
+      </div>
+      <div class="live-pill" onclick="location.reload()">
+        <div class="live-dot"></div>
+        <span class="live-text">Live</span>
+      </div>
+    </div>
+
+    <div class="ticket-section">
+      <div class="ticket-label">No. Tiket</div>
+      <div class="ticket-number" id="ticket-number">—</div>
+    </div>
+
+    <div class="status-hero" id="status-hero">
+      <div class="status-tag" id="status-tag">
+        <div class="status-tag-dot"></div>
+        <span id="status-tag-text">—</span>
+      </div>
+      <div class="status-title" id="status-title">—</div>
+      <div class="status-desc"  id="status-desc">—</div>
+    </div>
+
+    <div class="section" id="progress-section">
+      <div class="section-label">Progress</div>
+      <div class="progress-track" id="progress-track"></div>
+    </div>
+
+    <div id="picked-slot"></div>
+    <div id="banner-slot"></div>
+    <div id="warranty-slot"></div>
+    <div id="promo-slot"></div>
+    <div id="est-slot"></div>
+
+    <div class="section">
+      <div class="section-label">Detail</div>
+      <div class="info-group" id="info-group"></div>
+    </div>
+
+    <div class="section" id="qc-section" style="display:none">
+      <div class="section-label">Hasil QC Akhir</div>
+      <div id="qc-card"></div>
+    </div>
+
+    <div id="testi-form-slot"></div>
+
+    <div class="divider"></div>
+
+    <div class="section" id="reviews-section" style="display:none">
+      <div class="section-label">⭐ Kata Pelanggan Kami</div>
+      <div class="reviews-grid" id="reviews-grid"></div>
+    </div>
+
+    <div class="footer">
+      <span class="footer-brand">RK Cell Service</span>
+      <span class="footer-note">Status perbaikan realtime</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://qobrmwqrawkixdjevcji.supabase.co';
+const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvYnJtd3FyYXdraXhkamV2Y2ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMzU4NjYsImV4cCI6MjA4OTkxMTg2Nn0.NZTsT_Aola1cGOr1H_ey7OvPZJUWOy8G6-tmSDWPox0';
+
+const STATUS_MAP = {
+  waiting:               { label:'Menunggu',    title:'Dalam Antrian',           color:'#f59e0b', step:1, desc:'Perangkat Anda telah kami terima dan sedang menunggu giliran pemeriksaan.' },
+  diagnosis:             { label:'Diagnosa',    title:'Sedang Didiagnosa',       color:'#3b82f6', step:2, desc:'Teknisi kami sedang memeriksa kondisi dan kerusakan perangkat.' },
+  in_progress:           { label:'Proses',      title:'Sedang Diperbaiki',       color:'#8b5cf6', step:3, desc:'Proses perbaikan sedang berlangsung. Kami akan segera memberitahu Anda.' },
+  pending:               { label:'Pending',     title:'Menunggu Konfirmasi',     color:'#0ea5e9', step:3, desc:'Diperlukan konfirmasi dari Anda. Tim kami akan segera menghubungi.' },
+  awaiting_confirmation: { label:'Konfirmasi',  title:'Menunggu Persetujuan',   color:'#0ea5e9', step:3, desc:'Silakan konfirmasi tindakan perbaikan dari teknisi kami.' },
+  completed:             { label:'Selesai',     title:'Perbaikan Selesai',       color:'#22c55e', step:4, desc:'Perangkat Anda telah selesai diperbaiki dan siap untuk diambil.' },
+  cancelled:             { label:'Dibatalkan',  title:'Service Dibatalkan',      color:'#ef4444', step:0, desc:'Service ini telah dibatalkan.' },
+  cannot_repair:         { label:'Tidak Bisa',  title:'Tidak Dapat Diperbaiki',  color:'#ef4444', step:0, desc:'Mohon maaf, perangkat tidak dapat diperbaiki.' },
+};
+
+const STEPS = [
+  { n:1, label:'Diterima',  icon:'<polyline points="20 6 9 17 4 12"/>' },
+  { n:2, label:'Diagnosa',  icon:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+  { n:3, label:'Perbaikan', icon:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>' },
+  { n:4, label:'Selesai',   icon:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' },
+];
+
+let currentRating = 5;
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  try{ return new Date(iso).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}); }
+  catch(e){ return iso; }
+}
+function fmtShort(iso){
+  if(!iso) return '—';
+  try{ return new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'}); }
+  catch(e){ return iso; }
+}
+function fmtDT(iso){
+  if(!iso) return '—';
+  try{ return new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}); }
+  catch(e){ return iso; }
+}
+
+function maskName(n){
+  if(!n) return 'Pelanggan';
+  const p = n.trim().split(' ');
+  if(p.length===1) return p[0].length>3 ? p[0].slice(0,3)+'***' : p[0];
+  return p[0]+' '+p[1].slice(0,1)+'***';
+}
+
+function starSVG(){ return '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'; }
+
+function starsSmall(r){
+  let h='<div class="stars-sm">';
+  for(let i=1;i<=5;i++) h+=`<span class="${i<=r?'on':'off'}">${starSVG()}</span>`;
+  return h+'</div>';
+}
+
+function parseWarrantyDays(t){ if(!t) return null; const m=t.match(/(\d+)/); return m?parseInt(m[1]):null; }
+function parsePromoBonusDays(label){
+  if(!label) return 0;
+  const matches=[...label.matchAll(/\+\s*(\d+)/g)];
+  return matches.reduce((sum,m)=>sum+parseInt(m[1]),0);
+}
+function warrantyEndDate(completedAt,terms,benefitLabel){
+  if(!completedAt||!terms) return null;
+  let d=parseWarrantyDays(terms); if(!d) return null;
+  // Tambahkan extra days dari promo jika warranty_terms belum include promo
+  const extraDays=parsePromoBonusDays(benefitLabel||'');
+  if(extraDays>0) d=d+extraDays;
+  const dt=new Date(completedAt); dt.setDate(dt.getDate()+d); return dt;
+}
+
+function parseQC(fc){
+  if(!fc||typeof fc!=='object') return [];
+  const qc=fc.qc; if(!qc||typeof qc!=='object') return [];
+  const out=[];
+  for(const [cat,vals] of Object.entries(qc)){
+    if(Array.isArray(vals)) vals.forEach(v=>out.push(cat+': '+v));
+    else out.push(cat+': '+vals);
+  }
+  return out;
+}
+
+function render(order){
+  const key = order.status||'waiting';
+  const s   = STATUS_MAP[key]||STATUS_MAP['waiting'];
+  const isErr  = key==='cancelled'||key==='cannot_repair';
+  const isDone = key==='completed';
+  const isPicked = !!order.final_receipt_printed_at;
+
+  document.documentElement.style.setProperty('--status-color', s.color);
+
+  // Ticket & title
+  document.getElementById('ticket-number').textContent = order.ticket_number||'—';
+  document.title = (order.ticket_number||'—')+' — RK Cell Service';
+
+  // Status hero
+  document.getElementById('status-tag-text').textContent = s.label;
+  document.getElementById('status-title').textContent = isPicked ? 'HP Sudah Diambil ✓' : s.title;
+  document.getElementById('status-desc').textContent  = isPicked
+    ? 'Terima kasih telah mempercayakan perbaikan kepada kami. Semoga puas!'
+    : s.desc;
+
+  // Progress
+  if(!isErr){
+    document.getElementById('progress-track').innerHTML = STEPS.map(({n,label,icon})=>{
+      const done  = s.step>n, active = s.step===n;
+      return `<div class="prog-step">
+        <div class="prog-circle ${done?'done':active?'active':''}"><svg viewBox="0 0 24 24">${icon}</svg></div>
+        <div class="prog-label ${done?'done-lbl':active?'active-lbl':''}">${label}</div>
+        ${n<4?`<div class="prog-line ${done?'filled':''}"></div>`:''}
+      </div>`;
+    }).join('');
+  } else {
+    document.getElementById('progress-section').style.display='none';
+  }
+
+  // === HP Sudah Diambil ===
+  if(isPicked){
+    document.getElementById('picked-slot').innerHTML = `
+      <div class="banner picked">
+        <div class="banner-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div>
+        <div>
+          <div class="banner-title">HP Sudah Diambil</div>
+          <div class="banner-text">Perangkat diambil pada ${fmtDT(order.final_receipt_printed_at)}. Terima kasih! 🙏</div>
+        </div>
+      </div>`;
+  } else if(isDone){
+    document.getElementById('banner-slot').innerHTML = `
+      <div class="banner success">
+        <div class="banner-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div>
+          <div class="banner-title">Siap Diambil</div>
+          <div class="banner-text">Silakan datang ke konter kami. <strong>Wajib Membawa Kartu Service atau QR Service</strong> saat pengambilan perangkat.</div>
+        </div>
+      </div>`;
+  }
+
+  // === Garansi ===
+  if(order.warranty_terms && isDone){
+    if(order.warranty_terms==='TANPA GARANSI'){
+      document.getElementById('warranty-slot').innerHTML = `
+        <div class="banner warranty">
+          <div class="banner-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div><div class="banner-title">Tanpa Garansi</div><div class="banner-text">Perbaikan ini tidak disertai garansi.</div></div>
+        </div>`;
+    } else {
+      const completedDate = order.completed_at || order.final_completed_at || order.estimated_done_at;
+      const endDate = warrantyEndDate(completedDate, order.warranty_terms, order.promo_benefit_label);
+      const expired = endDate && new Date() > endDate;
+      const totalDays = endDate ? Math.round((endDate - new Date(completedDate)) / 86400000) : parseWarrantyDays(order.warranty_terms);
+      const endStr  = endDate ? endDate.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}) : '—';
+      document.getElementById('warranty-slot').innerHTML = `
+        <div class="banner warranty">
+          <div class="banner-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div>
+            <div class="banner-title">Garansi ${totalDays ? totalDays+' HARI' : esc(order.warranty_terms)}</div>
+            <div class="banner-text">${expired
+              ? '⚠️ Masa garansi telah berakhir pada <strong>'+endStr+'</strong>.'
+              : 'Berlaku hingga <strong>'+endStr+'</strong>.<br/><strong>Wajib Membawa Kartu Service atau QR Service</strong> saat melakukan klaim garansi.'}</div>
+          </div>
+        </div>`;
+    }
+  }
+
+  // === Promo ===
+  if(order.promo_benefit_label){
+    document.getElementById('promo-slot').innerHTML = `
+      <div class="banner promo">
+        <div class="banner-icon"><svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
+        <div>
+          <div class="banner-title">${esc(order.promo_name||'Promo Aktif')}</div>
+          <div class="banner-text">${esc(order.promo_benefit_label)}</div>
+        </div>
+      </div>`;
+  }
+
+  // === Estimasi / Selesai ===
+  if(order.estimated_done_at||order.completed_at||order.final_completed_at){
+    const d = isDone ? (order.completed_at||order.final_completed_at||order.estimated_done_at) : order.estimated_done_at;
+    document.getElementById('est-slot').innerHTML = `
+      <div class="est-row" style="margin-bottom:24px">
+        <span class="est-key">${isDone?'Tanggal Selesai':'Estimasi Selesai'}</span>
+        <span class="est-val">${fmtDate(d)}</span>
+      </div>`;
+  }
+
+  // === Info rows ===
+  const device = [order.device_brand,order.device_model].filter(Boolean).map(esc).join(' ');
+  const rows = [];
+  if(device) rows.push(['Perangkat',device]);
+  if(order.device_type) rows.push(['Tipe',esc(order.device_type)]);
+  rows.push(['Keluhan',esc(order.complaint||'—')]);
+  rows.push(['Tgl Masuk',fmtShort(order.created_at)]);
+  if(order.repair_summary) rows.push(['Tindakan',esc(order.repair_summary)]);
+  if(order.warranty_terms){
+    if(order.warranty_terms==='TANPA GARANSI'){
+      rows.push(['Garansi','Tanpa Garansi']);
+    } else {
+      const completedDate = order.completed_at || order.final_completed_at || order.estimated_done_at;
+      const endDate = warrantyEndDate(completedDate, order.warranty_terms, order.promo_benefit_label);
+      if(endDate){
+        const totalDays = Math.round((endDate - new Date(completedDate)) / 86400000);
+        const endStr = endDate.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+        const expired = new Date() > endDate;
+        rows.push(['Garansi', `${totalDays} HARI (s/d ${endStr}${expired ? ' - Habis' : ''})`]);
+      } else {
+        rows.push(['Garansi', esc(order.warranty_terms)]);
+      }
+    }
+  }
+  document.getElementById('info-group').innerHTML = rows.map(([k,v])=>
+    `<div class="info-row"><span class="info-key">${k}</span><span class="info-val">${v}</span></div>`
+  ).join('');
+
+  // === QC Akhir ===
+  if(isDone && order.final_checklist){
+    const fc = order.final_checklist;
+    const items = parseQC(fc);
+    if(items.length){
+      document.getElementById('qc-section').style.display='block';
+      document.getElementById('qc-card').innerHTML = `
+        <div class="qc-card">
+          <div class="qc-header">
+            <div class="qc-header-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div>
+            <div>
+              <div class="qc-header-title">Quality Control Lulus ✓</div>
+              <div class="qc-header-sub">Selesai diperiksa ${fmtDT(fc.completed_at||order.completed_at)}</div>
+            </div>
+          </div>
+          <div class="qc-items">
+            ${items.map(i=>`<div class="qc-item">
+              <div class="qc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="qc-label">${esc(i)}</span>
+            </div>`).join('')}
+          </div>
+          ${fc.qc_note?`<div class="qc-note"><div class="qc-note-lbl">Catatan Teknisi</div>${esc(fc.qc_note)}</div>`:''}
+        </div>`;
+    }
+  }
+
+  // === Form Testimoni ===
+  // Hanya tampil jika HP sudah diambil (struk final sudah dicetak)
+  // Jika sudah punya rating (tersimpan sebelumnya), tetap tampilkan hasil testimoni
+  if(isPicked || order.customer_rating != null) renderTestiForm(order);
+
+}
+
+function renderTestiForm(order){
+  const slot = document.getElementById('testi-form-slot');
+  if(order.customer_rating != null){
+    slot.innerHTML = `
+      <div class="section">
+        <div class="section-label">Testimoni Anda</div>
+        <div class="testi-card">
+          <div class="testi-success-wrap">
+            <div class="testi-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="testi-ok-title">Terima kasih atas testimoni Anda!</div>
+            <div style="margin-top:10px">${starsSmall(order.customer_rating)}</div>
+            ${order.customer_testimonial?`<div class="review-text" style="margin-top:10px">"${esc(order.customer_testimonial)}"</div>`:''}
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+  slot.innerHTML = `
+    <div class="section">
+      <div class="section-label">Beri Testimoni</div>
+      <div class="testi-card">
+        <div class="testi-body">
+          <div class="testi-title">Bagaimana pelayanan kami? ⭐</div>
+          <div class="testi-sub">Pendapat Anda sangat berarti bagi kami dan membantu pelanggan lain.</div>
+          <div class="testi-stars-lbl">Rating</div>
+          <div class="stars" id="rating-stars"></div>
+          <textarea class="testi-textarea" id="testi-text" rows="3" placeholder="Ceritakan pengalaman servis Anda... (opsional)"></textarea>
+        </div>
+        <div class="testi-actions">
+          <button class="btn-submit" id="btn-submit" onclick="submitTesti('${order.id}')">Kirim Testimoni</button>
+          <div class="testi-msg" id="testi-msg"></div>
+        </div>
+      </div>
+    </div>`;
+  renderStars(5);
+}
+
+function renderStars(sel){
+  currentRating = sel;
+  const c = document.getElementById('rating-stars');
+  if(!c) return;
+  c.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const el = document.createElement('div');
+    el.className = 'star'+(i<=sel?' active':'');
+    el.innerHTML = starSVG();
+    el.addEventListener('click', ()=>renderStars(i));
+    el.addEventListener('mouseenter', ()=>{
+      c.querySelectorAll('.star').forEach((s,idx)=>s.classList.toggle('active',idx<i));
+    });
+    c.appendChild(el);
+  }
+  c.addEventListener('mouseleave', ()=>renderStars(currentRating));
+}
+
+async function submitTesti(orderId){
+  const text = (document.getElementById('testi-text')?.value||'').trim();
+  const btn  = document.getElementById('btn-submit');
+  const msg  = document.getElementById('testi-msg');
+  if(!btn||!msg) return;
+  btn.disabled=true; btn.textContent='Mengirim...'; msg.style.display='none';
+  try{
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/service_orders?id=eq.${encodeURIComponent(orderId)}`,
+      { method:'PATCH', headers:{ apikey:ANON_KEY, Authorization:`Bearer ${ANON_KEY}`, 'Content-Type':'application/json', Prefer:'return=minimal' },
+        body: JSON.stringify({ customer_rating:currentRating, customer_testimonial:text||'Puas dengan layanannya!' }) }
+    );
+    if(res.ok||res.status===204){
+      document.getElementById('testi-form-slot').innerHTML = `
+        <div class="section">
+          <div class="section-label">Testimoni Anda</div>
+          <div class="testi-card">
+            <div class="testi-success-wrap">
+              <div class="testi-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="testi-ok-title">Terima kasih! Testimoni tersimpan 🎉</div>
+              <div class="testi-ok-sub">Testimoni Anda akan tampil di halaman ini.</div>
+              <div style="margin-top:12px">${starsSmall(currentRating)}</div>
+              ${text?`<div class="review-text" style="margin-top:10px">"${esc(text)}"</div>`:''}
+            </div>
+          </div>
+        </div>`;
+      loadReviews();
+    } else {
+      const e = await res.json().catch(()=>({}));
+      msg.style.display='block'; msg.style.color='var(--red)';
+      msg.textContent = e.message||`Gagal mengirim (${res.status}). Coba lagi.`;
+      btn.disabled=false; btn.textContent='Kirim Testimoni';
+    }
+  } catch(e){
+    msg.style.display='block'; msg.style.color='var(--red)';
+    msg.textContent='Koneksi gagal. Periksa internet Anda.';
+    btn.disabled=false; btn.textContent='Kirim Testimoni';
+  }
+}
+
+async function loadReviews(){
+  try{
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/service_orders?select=device_brand,device_model,customer_rating,customer_testimonial,completed_at,members(name)&status=eq.completed&customer_rating=not.is.null&order=completed_at.desc&limit=8`,
+      { headers:{ apikey:ANON_KEY, Authorization:`Bearer ${ANON_KEY}` } }
+    );
+    const rows = await res.json();
+    if(!rows||!rows.length) return;
+    const section = document.getElementById('reviews-section');
+    const grid    = document.getElementById('reviews-grid');
+    section.style.display='block';
+    grid.innerHTML = rows.map(r=>{
+      const name   = maskName(r.members?.name||'Pelanggan');
+      const device = [r.device_brand,r.device_model].filter(Boolean).join(' ')||'Perangkat';
+      const text   = r.customer_testimonial||'Puas dengan layanannya!';
+      return `<div class="review-card">
+        <div class="review-top">
+          <div><div class="review-name">${esc(name)}</div><div class="review-dev">${esc(device)}</div></div>
+          ${starsSmall(r.customer_rating||5)}
+        </div>
+        <div class="review-text">"${esc(text)}"</div>
+        <div class="review-date">${fmtShort(r.completed_at)}</div>
+      </div>`;
+    }).join('');
+  } catch(e){ /* silent */ }
+}
+
+function renderEmpty(ticket){
+  document.getElementById('content').innerHTML = `
+    <div class="page">
+      <div class="topbar"><div class="brand">
+        <div class="brand-logo"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <div><div class="brand-name">RK Cell Service</div></div>
+      </div></div>
+      <div class="empty">
+        <div class="empty-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <h2>Tiket Tidak Ditemukan</h2>
+        <p>Nomor tiket <strong>${esc(ticket)}</strong> tidak ada dalam sistem.<br/>Pastikan Anda memindai QR code yang benar.</p>
+      </div>
+    </div>`;
+}
+
+async function load(){
+  const ticket = (new URLSearchParams(location.search).get('t')||'').trim().toUpperCase();
+  if(!ticket){
+    document.getElementById('loading').innerHTML=`<span class="loading-text" style="color:var(--red)">Parameter tiket tidak ditemukan.</span>`;
+    return;
+  }
+  try{
+    const fields='id,ticket_number,status,device_brand,device_model,device_type,complaint,estimated_done_at,created_at,completed_at,final_completed_at,warranty_terms,final_checklist,final_receipt_printed_at,repair_summary,promo_name,promo_benefit_label,customer_rating,customer_testimonial,members(name)';
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/service_orders?ticket_number=eq.${encodeURIComponent(ticket)}&select=${fields}&limit=1`,
+      { headers:{ apikey:ANON_KEY, Authorization:`Bearer ${ANON_KEY}` } }
+    );
+    const rows = await res.json();
+    document.getElementById('loading').style.display='none';
+    document.getElementById('content').style.display='block';
+    if(!rows||!rows.length){ renderEmpty(ticket); return; }
+    render(rows[0]);
+    loadReviews();
+  } catch(e){
+    document.getElementById('loading').innerHTML=`<span class="loading-text" style="color:var(--red)">Gagal memuat: ${esc(String(e))}</span>`;
+  }
+}
+
+load();
+</script>
+</body>
+</html>
